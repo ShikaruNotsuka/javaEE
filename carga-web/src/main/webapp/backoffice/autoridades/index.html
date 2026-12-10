@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>carga.uy | Panel de autoridad</title>
+  <link rel="icon" type="image/png" href="../../assets/img/isotipo.png?v=2">
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+  <script defer src="../../assets/js/demo.js"></script>
+  <script defer src="../../assets/js/api.js"></script>
+  <script defer src="../../assets/js/layout.js"></script>
+  <script defer src="../../assets/js/authority-dashboard.js"></script>
+</head>
+<body class="app-body" data-scope="backoffice" data-roles="AUTHORITY" data-page="autoridad" hidden>
+  <a class="skip-link" href="#mainContent">Saltar al contenido</a>
+  <header class="app-header" id="appHeader"></header>
+  <main class="app-main" id="mainContent">
+    <div class="page-heading">
+      <div>
+        <p class="eyebrow">Portal interno de autoridades</p>
+        <h1>Fiscalización y actividad</h1>
+        <p class="lead">Indicadores operativos y de cumplimiento de carga. Viajes agrupados por mes durante los últimos 12 meses.</p>
+      </div>
+      <button class="secondary-button" type="button" id="exportCsvButton">Exportar CSV</button>
+    </div>
+    <p class="status-message" id="pageStatus" role="status" aria-live="polite">Cargando indicadores…</p>
+    <section class="metrics-grid" aria-label="Indicadores principales">
+      <article class="metric-card"><h2>Empresas habilitadas</h2><p id="enabledCompanies">—</p></article>
+      <article class="metric-card"><h2>Vehículos habilitados</h2><p id="enabledVehicles">—</p></article>
+      <article class="metric-card"><h2>Infracciones detectadas</h2><p id="totalDetected">—</p></article>
+      <article class="metric-card"><h2>Confirmadas / detectadas</h2><p id="confirmationRate">—</p><span id="confirmedCount" class="cell-detail"></span></article>
+    </section>
+    <div class="dashboard-grid">
+      <section class="content-panel" aria-labelledby="tripsTitle">
+        <div class="section-heading"><h2 id="tripsTitle">Viajes por mes</h2></div>
+        <p class="empty-state" id="tripsState">Cargando…</p>
+        <div class="table-scroll" id="tripsTable" hidden>
+          <table><caption class="sr-only">Cantidad de viajes por mes, últimos 12 meses</caption>
+            <thead><tr><th scope="col">Período</th><th scope="col">Viajes</th></tr></thead>
+            <tbody id="tripRows"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="content-panel" aria-labelledby="cargoTitle">
+        <div class="section-heading"><h2 id="cargoTitle">Volumen por rubro</h2></div>
+        <p class="empty-state" id="cargoState">Cargando…</p>
+        <div class="table-scroll" id="cargoTable" hidden>
+          <table><caption class="sr-only">Volumen de carga agrupado por rubro</caption>
+            <thead><tr><th scope="col">Rubro</th><th scope="col">Volumen</th></tr></thead>
+            <tbody id="cargoRows"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="content-panel" aria-labelledby="infractionsTitle">
+        <div class="section-heading"><h2 id="infractionsTitle">Infracciones por tipo</h2></div>
+        <p class="empty-state" id="infractionsState">Cargando…</p>
+        <div class="table-scroll" id="infractionsTable" hidden>
+          <table><caption class="sr-only">Infracciones detectadas y confirmadas por tipo</caption>
+            <thead><tr><th scope="col">Tipo</th><th scope="col">Detectadas</th><th scope="col">Confirmadas</th></tr></thead>
+            <tbody id="infractionRows"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

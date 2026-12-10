@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>carga.uy | Portal interno · Usuarios</title>
+  <link rel="icon" type="image/png" href="../../assets/img/isotipo.png?v=2">
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+  <script defer src="../../assets/js/demo.js"></script>
+  <script defer src="../../assets/js/api.js"></script>
+  <script defer src="../../assets/js/layout.js"></script>
+  <script defer src="../../assets/js/backoffice-admin.js"></script>
+</head>
+<body class="app-body" data-scope="backoffice" data-roles="ADMINISTRATOR" data-page="admin-usuarios" hidden>
+  <a class="skip-link" href="#mainContent">Saltar al contenido</a>
+  <header class="app-header" id="appHeader"></header>
+  <main class="app-main" id="mainContent">
+    <div class="page-heading">
+      <div>
+        <p class="eyebrow">Portal interno · Administrador</p>
+        <h1>Usuarios y roles</h1>
+        <p class="lead">Administrá cuentas internas (funcionarios, autoridades y administradores), asigná roles y gestioná la activación de usuarios.</p>
+      </div>
+      <button class="primary-button" type="button" id="openCreateUserButton">Nuevo usuario interno</button>
+    </div>
+
+    <p class="status-message" id="pageStatus" role="status" aria-live="polite"></p>
+
+    <section class="content-panel" aria-labelledby="usersTitle">
+      <div class="section-heading">
+        <h2 id="usersTitle">Directorio de usuarios <span class="count-label" id="userCount"></span></h2>
+        <button class="secondary-button compact-button" type="button" id="refreshUsersButton">Actualizar</button>
+      </div>
+
+      <form id="filterUsersForm" class="form-grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin-top: 16px;">
+        <div class="form-field">
+          <label for="filterRole">Rol</label>
+          <select id="filterRole" name="role">
+            <option value="">Todos los roles</option>
+            <option value="ADMINISTRATOR">Administrador</option>
+            <option value="OFFICIAL">Funcionario</option>
+            <option value="AUTHORITY">Autoridad</option>
+            <option value="RESPONSIBLE">Responsable</option>
+            <option value="DRIVER">Chofer</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="filterActive">Estado</label>
+          <select id="filterActive" name="active">
+            <option value="">Todos</option>
+            <option value="true">Solo activos</option>
+            <option value="false">Solo desactivados</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="filterQuery">Buscar por correo o cédula</label>
+          <input id="filterQuery" name="q" type="search" placeholder="Ej: funcionario@ o 4567">
+        </div>
+      </form>
+
+      <p class="empty-state" id="listState">Cargando usuarios…</p>
+      <div class="table-scroll" id="userTable" role="region" aria-label="Tabla de usuarios" tabindex="0" hidden>
+        <table>
+          <caption class="sr-only">Usuarios del sistema, documento, correo, roles, empresa, estado y acciones</caption>
+          <thead>
+            <tr>
+              <th scope="col">ID</th>
+              <th scope="col">Documento</th>
+              <th scope="col">Correo electrónico</th>
+              <th scope="col">Roles</th>
+              <th scope="col">Empresa</th>
+              <th scope="col">Estado</th>
+              <th scope="col">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="userRows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="createUserDialog" aria-labelledby="createUserTitle">
+    <form id="createUserForm">
+      <div class="section-heading">
+        <h2 id="createUserTitle">Alta de usuario interno</h2>
+        <button class="secondary-button compact-button" type="button" id="closeCreateUserButton">Cerrar</button>
+      </div>
+      <p class="field-hint">Creá cuentas para funcionarios, autoridades u otros administradores.</p>
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="newUserNationalId">Cédula / Documento</label>
+          <input id="newUserNationalId" name="nationalId" type="text" maxlength="20" required>
+        </div>
+        <div class="form-field">
+          <label for="newUserEmail">Correo electrónico</label>
+          <input id="newUserEmail" name="email" type="email" required>
+        </div>
+        <div class="form-field">
+          <label for="newUserPassword">Contraseña inicial</label>
+          <input id="newUserPassword" name="password" type="password" minlength="6" required>
+        </div>
+        <div class="form-field">
+          <label for="newUserRole">Rol inicial</label>
+          <select id="newUserRole" name="role" required>
+            <option value="OFFICIAL">Funcionario</option>
+            <option value="AUTHORITY">Autoridad</option>
+            <option value="ADMINISTRATOR">Administrador</option>
+          </select>
+        </div>
+      </div>
+      <p class="status-message" id="createUserStatus" role="status" aria-live="polite"></p>
+      <div class="form-actions">
+        <button class="secondary-button" type="button" id="cancelCreateUserButton">Cancelar</button>
+        <button class="primary-button" type="submit">Crear usuario</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

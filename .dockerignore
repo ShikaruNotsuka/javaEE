@@ -1,0 +1,14 @@
+.git
+.github
+.idea
+.vscode
+**/.settings
+**/.project
+**/.classpath
+**/target/
+*.log
+.env
+.env.*
+!.env.example
+docs/
+carga-mobile/

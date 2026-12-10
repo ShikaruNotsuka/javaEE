@@ -1,0 +1,163 @@
+services:
+  # ============================================================================
+  # 1. Base de datos local (PostgreSQL 16)
+  # ============================================================================
+  carga-db:
+    image: postgres:16-alpine
+    container_name: carga-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-postgres}
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+    ports:
+      # Puerto publicado en la PC. Cambiarlo si 5432 ya está ocupado.
+      - "${DB_HOST_PORT:-5432}:5432"
+    volumes:
+      - carga_db_data:/var/lib/postgresql/data
+      - ./supabase/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-postgres}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    networks:
+      - carga-net
+
+  # ============================================================================
+  # 2. Componente Central (WildFly 41 EE 10 + EAR: EJB + Web REST + Frontoffice/Backoffice)
+  # ============================================================================
+  carga-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: carga-app
+    restart: unless-stopped
+    environment:
+      DB_HOST: ${DB_HOST:-carga-db}
+      # Puerto al que se conecta WildFly (dentro de la red de Docker o en una base externa).
+      # No es el puerto publicado en la PC: ese es DB_HOST_PORT.
+      DB_PORT: ${DB_PORT:-5432}
+      DB_NAME: ${DB_NAME:-postgres}
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-postgres}
+      DB_SSLMODE: ${DB_SSLMODE:-disable}
+      JWT_SECRET: ${JWT_SECRET:?Falta JWT_SECRET en .env (minimo 32 caracteres). Ver docs/auth.md}
+      SCALE_CLIENT_KEY: ${SCALE_CLIENT_KEY:-}
+      BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-}
+      BOOTSTRAP_ADMIN_NATIONAL_ID: ${BOOTSTRAP_ADMIN_NATIONAL_ID:-}
+      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
+      # CU-01: ingreso con Keycloak (reemplaza a gub.uy). OIDC_ISSUER es la URL que usa carga-app
+      # dentro de la red de Docker; el navegador va a la que publica Keycloak (KEYCLOAK_PUBLIC_URL).
+      OIDC_ISSUER: ${OIDC_ISSUER:-http://carga-keycloak:8080/realms/carga-uy}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-carga-app}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-carga-app-dev-secret}
+      OIDC_REDIRECT_URI: ${OIDC_REDIRECT_URI:-http://localhost:${APP_HTTP_PORT:-8080}/carga-uy/api/auth/gubuy/callback}
+      BROKER_HOST: carga-broker
+      BROKER_PORT: 5672
+      MOCKS_HOST: carga-mocks
+      MOCKS_PORT: 8081
+      BALANZAS_URL: http://carga-mocks:8081
+      ROUTING_URL: ${ROUTING_URL:-https://router.project-osrm.org}
+      IDE_GEOCODE_URL: ${IDE_GEOCODE_URL:-https://direcciones.ide.uy/api/v1/geocode/direcUnica}
+    ports:
+      - "${APP_HTTP_PORT:-8080}:8080"
+      # Consola de administración: solo accesible desde la propia PC.
+      - "127.0.0.1:${APP_MGMT_PORT:-9990}:9990"
+    depends_on:
+      carga-db:
+        condition: service_healthy
+      carga-broker:
+        condition: service_started
+      carga-mocks:
+        condition: service_started
+      carga-keycloak:
+        condition: service_started
+    networks:
+      - carga-net
+
+  # ============================================================================
+  # 2b. Keycloak - Proveedor de identidad para CU-01 (reemplaza a gub.uy)
+  # ============================================================================
+  # Realm carga-uy versionado en keycloak/realm-carga-uy.json: cliente carga-app, scope
+  # "document" con el claim numero_documento y usuarios de prueba (contraseña Demo1234).
+  # Modo desarrollo: base interna (H2) y el realm se vuelve a importar en cada arranque.
+  carga-keycloak:
+    image: quay.io/keycloak/keycloak:26.0.7
+    container_name: carga-keycloak
+    restart: unless-stopped
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USER:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin}
+      # URL pública (la del navegador). Token y userinfo responden también en la URL interna
+      # (http://carga-keycloak:8080), que es la que usa carga-app.
+      KC_HOSTNAME: ${KEYCLOAK_PUBLIC_URL:-http://localhost:${KEYCLOAK_HOST_PORT:-8090}}
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HEALTH_ENABLED: "true"
+      # Se reemplazan dentro del realm al importarlo.
+      KC_CARGA_APP_SECRET: ${OIDC_CLIENT_SECRET:-carga-app-dev-secret}
+      KC_CARGA_APP_REDIRECT_URI: ${OIDC_REDIRECT_URI:-http://localhost:${APP_HTTP_PORT:-8080}/carga-uy/api/auth/gubuy/callback}
+    volumes:
+      - ./keycloak/realm-carga-uy.json:/opt/keycloak/data/import/realm-carga-uy.json:ro
+    ports:
+      - "${KEYCLOAK_HOST_PORT:-8090}:8080"
+    networks:
+      - carga-net
+
+  # ============================================================================
+  # 3. Message Broker (RabbitMQ) - Ingesta Asincrónica de Tracking
+  # ============================================================================
+  carga-broker:
+    image: rabbitmq:3-management-alpine
+    container_name: carga-broker
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${BROKER_USER:-admin}
+      RABBITMQ_DEFAULT_PASS: ${BROKER_PASS:-admin}
+    ports:
+      - "${BROKER_AMQP_HOST_PORT:-5672}:5672"     # AMQP
+      - "${BROKER_UI_HOST_PORT:-15672}:15672"     # Management Web UI
+    volumes:
+      - carga_broker_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - carga-net
+
+  # ============================================================================
+  # 4. Simulador / Mocks de Nodos Periféricos (Balanzas) y Externos (PDI SOAP)
+  # ============================================================================
+  carga-mocks:
+    build:
+      context: ./mocks
+      dockerfile: Dockerfile
+    container_name: carga-mocks
+    restart: unless-stopped
+    environment:
+      SCALE_CLIENT_KEY: ${SCALE_CLIENT_KEY:-}
+      TRACKING_NODE_CREDENTIAL: ${TRACKING_NODE_CREDENTIAL:-}
+      TRACKING_NODE_CREDENTIALS: ${TRACKING_NODE_CREDENTIALS:-}
+      CENTRAL_TRACKING_URL: ${CENTRAL_TRACKING_URL:-http://carga-app:8080/carga-uy/api/nodos/tracking/posiciones}
+    ports:
+      - "${MOCKS_HOST_PORT:-8081}:8081"
+    networks:
+      - carga-net
+
+networks:
+  carga-net:
+    name: carga-net
+    driver: bridge
+
+volumes:
+  carga_db_data:
+    name: carga_db_data
+  carga_broker_data:
+    name: carga_broker_data
+    
+    

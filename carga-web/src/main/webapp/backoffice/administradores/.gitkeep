@@ -1,0 +1,5 @@
+# Backoffice - Administradores (MTOP)
+# Vistas para administración del sistema:
+# - ABM de usuarios y asignación de roles
+# - Gestión de nodos periféricos (Balanzas y Tracking)
+# - Parametrización en caliente de reglas de fiscalización (umbrales de tolerancia de peso y desvío)

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>carga.uy | Validación de permisos</title>
+  <link rel="icon" type="image/png" href="assets/img/isotipo.png?v=2">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script defer src="assets/js/publico.js"></script>
+</head>
+<body class="app-body">
+  <header class="app-header">
+    <a class="brand-line brand-link" href="index.html"><span class="brand-mark" aria-hidden="true">cu</span>carga.uy</a>
+    <nav class="app-nav public-nav" aria-label="Navegación pública">
+      <a href="publico.html">Información pública</a>
+      <a href="permisos.html" aria-current="page">Validar permisos</a>
+      <a href="index.html">Ingresar al portal</a>
+    </nav>
+  </header>
+  <main class="app-main public-main">
+    <div class="page-heading">
+      <div>
+        <p class="eyebrow">Consulta sin cuenta</p>
+        <h1>Validá los permisos de una empresa</h1>
+        <p class="lead">Consultá su habilitación y la vigencia de los permisos registrados, ingresando su RUT.</p>
+      </div>
+    </div>
+    <section class="content-panel" aria-labelledby="permitFormTitle">
+      <h2 id="permitFormTitle">Buscar por RUT</h2>
+      <form id="permitForm" class="public-form">
+        <label for="registrationNumber">RUT de la empresa</label>
+        <input id="registrationNumber" name="registrationNumber" type="text" inputmode="numeric" pattern="[0-9]{12}"
+               minlength="12" maxlength="12" autocomplete="off" required aria-describedby="registrationHint">
+        <p class="field-hint" id="registrationHint">12 dígitos, sin puntos ni guiones.</p>
+        <button class="primary-button" id="permitSubmit" type="submit">Consultar permisos</button>
+      </form>
+      <p class="status-message" id="permitStatus" role="status" aria-live="polite"></p>
+    </section>
+    <section class="content-panel" id="permitResult" aria-labelledby="permitResultTitle" hidden>
+      <h2 id="permitResultTitle">Resultado de la consulta</h2>
+      <dl class="public-result">
+        <div><dt>Habilitación de la empresa</dt><dd id="companyState"></dd></div>
+        <div><dt>Permisos registrados</dt><dd id="permitsState"></dd></div>
+      </dl>
+      <p id="permitSummary"></p>
+      <p class="field-hint">El estado de permisos resume los permisos de los vehículos registrados. La habilitación de la empresa se informa por separado. Esta consulta no informa matrículas, números de permiso, ITV ni datos de personas.</p>
+    </section>
+  </main>
+</body>
+</html>

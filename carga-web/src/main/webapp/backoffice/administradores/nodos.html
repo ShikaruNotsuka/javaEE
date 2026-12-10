@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>carga.uy | Portal interno · Nodos</title>
+  <link rel="icon" type="image/png" href="../../assets/img/isotipo.png?v=2">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script defer src="../../assets/js/demo.js"></script>
+  <script defer src="../../assets/js/semana05-demo.js"></script>
+  <script defer src="../../assets/js/api.js"></script>
+  <script defer src="../../assets/js/ui.js"></script>
+  <script defer src="../../assets/js/layout.js"></script>
+  <script defer src="../../assets/js/nodos-api.js"></script>
+  <script defer src="../../assets/js/backoffice-nodos.js"></script>
+</head>
+<body class="app-body" data-scope="backoffice" data-roles="ADMINISTRATOR" data-page="admin-nodos" hidden>
+  <a class="skip-link" href="#mainContent">Saltar al contenido</a>
+  <header class="app-header" id="appHeader"></header>
+  <main class="app-main" id="mainContent">
+    <div class="page-heading"><div><p class="eyebrow">Portal interno · Administrador</p><h1>Nodos periféricos</h1>
+      <p class="lead">Administrá balanzas y nodos de seguimiento, su estado y sus credenciales.</p></div>
+      <button class="primary-button" id="newNode" type="button">Nuevo nodo</button></div>
+    <p class="status-message" id="nodesStatus" role="status" aria-live="polite"></p>
+    <section class="content-panel" aria-labelledby="nodesTitle">
+      <div class="section-heading"><h2 id="nodesTitle">Nodos registrados</h2><button class="secondary-button" id="refreshNodes" type="button">Actualizar</button></div>
+      <form class="filter-bar" id="nodeFilters">
+        <div class="form-field"><label for="nodeTypeFilter">Tipo</label><select id="nodeTypeFilter"><option value="">Todos</option><option value="TRACKING">Seguimiento</option><option value="SCALE">Balanza</option></select></div>
+        <div class="form-field"><label for="nodeActiveFilter">Estado</label><select id="nodeActiveFilter"><option value="">Todos</option><option value="true">Activo</option><option value="false">Desactivado</option></select></div>
+        <button class="secondary-button" type="submit">Filtrar</button>
+      </form>
+      <p class="field-hint" id="nodeHealthHelp">Salud según la última autenticación: verde hasta 5 minutos, amarillo hasta 20 minutos y rojo después de 20 minutos. Sin comunicación, fecha inválida o futura: salud desconocida. Los nodos desactivados no se evalúan. Estos plazos son orientativos y no comprueban el funcionamiento del equipo.</p>
+      <p id="nodeListState" role="status"></p>
+      <div class="table-scroll" id="nodeTable" hidden><table><thead><tr>
+        <th scope="col">Nodo</th><th scope="col">Tipo</th><th scope="col">Estado</th><th scope="col">Salud</th><th scope="col">Última comunicación</th><th scope="col">Configuración</th><th scope="col">Acciones</th>
+      </tr></thead><tbody id="nodeRows"></tbody></table></div>
+    </section>
+
+    <section class="content-panel" id="activeTripsNodesPanel" aria-labelledby="activeTripsNodesTitle">
+      <div class="section-heading">
+        <h2 id="activeTripsNodesTitle">Viajes activos con seguimiento GPS</h2>
+        <span class="field-hint" id="activeTripsCountLabel"></span>
+      </div>
+      <p class="field-hint">Viajes en curso, ruta esperada y posiciones GPS recibidas. Usá «Actualizar» para consultar los datos más recientes.</p>
+      <div id="nodesActiveTripsMap" class="nodes-map" aria-label="Mapa de viajes activos"></div>
+      <p id="nodesMapUnavailable" class="field-hint" hidden>No se pudo cargar el mapa. Podés consultar los viajes en la tabla.</p>
+      <p id="activeTripsNodesState" class="empty-state">Cargando viajes activos…</p>
+      <div class="table-scroll" id="activeTripsNodesTableWrap" hidden>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Viaje</th>
+              <th scope="col">Vehículo</th>
+              <th scope="col">Empresa</th>
+              <th scope="col">Nodo de seguimiento</th>
+              <th scope="col">Recorrido (Origen → Destino)</th>
+              <th scope="col">Última posición GPS</th>
+            </tr>
+          </thead>
+          <tbody id="activeTripsNodesRows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <dialog id="nodeDialog" aria-labelledby="nodeDialogTitle">
+    <form id="nodeForm">
+      <h2 id="nodeDialogTitle">Nuevo nodo</h2>
+      <div class="form-grid">
+        <div class="form-field"><label for="nodeName">Nombre</label><input id="nodeName" name="name" maxlength="160" required autocomplete="off"></div>
+        <div class="form-field"><label for="nodeType">Tipo</label><select id="nodeType" name="nodeType"><option value="TRACKING">Seguimiento</option><option value="SCALE">Balanza</option></select></div>
+        <div class="form-field"><label for="nodeBaseUrl">URL de la balanza</label><input id="nodeBaseUrl" name="baseUrl" type="url" maxlength="300" placeholder="https://balanza.ejemplo.uy"><p class="field-hint">Requerida para una balanza. En Docker local puede usarse HTTP.</p></div>
+        <div class="form-field"><label for="nodeVehicleId">Identificador del vehículo de seguimiento</label><input id="nodeVehicleId" name="vehicleId" type="number" min="1" step="1"><p class="field-hint">Opcional si el nodo informa posiciones de una flota.</p></div>
+      </div>
+      <label><input id="nodeActive" name="active" type="checkbox" checked> Nodo activo</label>
+      <p class="status-message" id="nodeFormStatus" role="status" aria-live="polite"></p>
+      <div class="form-actions"><button class="primary-button" id="saveNode" type="submit">Guardar nodo</button><button class="secondary-button" id="cancelNode" type="button">Cancelar</button></div>
+    </form>
+  </dialog>
+  <dialog id="rotateNodeDialog" aria-labelledby="rotateNodeTitle">
+    <h2 id="rotateNodeTitle">Regenerar credencial</h2><p id="rotateNodeDescription"></p>
+    <p>La credencial anterior dejará de funcionar. Tendrás que configurar la nueva en el nodo.</p>
+    <p class="status-message" id="rotateNodeStatus" role="status" aria-live="polite"></p>
+    <div class="form-actions"><button class="primary-button" id="confirmRotateNode" type="button">Regenerar credencial</button><button class="secondary-button" id="cancelRotateNode" type="button">Cancelar</button></div>
+  </dialog>
+  <dialog id="credentialDialog" aria-labelledby="credentialTitle" aria-describedby="credentialWarning">
+    <h2 id="credentialTitle">Guardá la credencial del nodo</h2>
+    <p id="credentialWarning">Se muestra una sola vez. Copiala ahora y guardala en la configuración del nodo. Al cerrar, no podrás volver a verla; si la perdés, tendrás que regenerarla.</p>
+    <label for="nodeCredential">Credencial</label><textarea id="nodeCredential" readonly autocomplete="off" spellcheck="false"></textarea>
+    <p class="status-message" id="credentialStatus" role="status" aria-live="polite"></p>
+    <div class="form-actions"><button class="primary-button" id="copyCredential" type="button">Copiar credencial</button><button class="secondary-button" id="closeCredential" type="button">Cerrar y ocultar</button></div>
+  </dialog>
+</body>
+</html>

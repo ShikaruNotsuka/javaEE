@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>carga.uy | Funcionario · Solicitudes y Empresas</title>
+  <link rel="icon" type="image/png" href="../../assets/img/isotipo.png?v=2">
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+  <script defer src="../../assets/js/demo.js"></script>
+  <script defer src="../../assets/js/semana05-demo.js"></script>
+  <script defer src="../../assets/js/api.js"></script>
+  <script defer src="../../assets/js/layout.js"></script>
+  <script defer src="../../assets/js/funcionarios.js"></script>
+  <script defer src="../../assets/js/funcionario-demo-panel.js"></script>
+</head>
+<body class="app-body" data-scope="frontoffice" data-roles="OFFICIAL" data-page="funcionario-solicitudes" hidden>
+  <a class="skip-link" href="#mainContent">Saltar al contenido</a>
+  <header class="app-header" id="appHeader"></header>
+  <main class="app-main" id="mainContent">
+    <div class="page-heading">
+      <div>
+        <p class="eyebrow">Portal de Funcionario</p>
+        <h1>Solicitudes y empresas</h1>
+        <p class="lead">Revisá las solicitudes de alta de empresa y gestioná las empresas de transporte: alta directa, modificación, baja y fiscalización.</p>
+      </div>
+      <button class="secondary-button" type="button" id="refreshOfficialButton">Actualizar todo</button>
+    </div>
+
+    <p class="status-message" id="pageStatus" role="status" aria-live="polite"></p>
+
+    <section class="content-panel" id="officialDemoDashboard" aria-labelledby="officialDemoDashboardTitle" hidden>
+      <div class="section-heading"><div><h2 id="officialDemoDashboardTitle">Resumen de prueba</h2>
+        <p class="field-hint">Indicadores calculados con datos ficticios de esta pestaña.</p></div></div>
+      <p class="status-message" id="officialDemoDashboardStatus" role="status" aria-live="polite">Cargando indicadores…</p>
+      <div class="metrics-grid">
+        <a class="metric-card demo-metric-link" href="#applicationsTitle"><h3>Solicitudes pendientes</h3><p id="demoPendingApplications">—</p><span>Ver solicitudes</span></a>
+        <a class="metric-card demo-metric-link" href="#companiesTitle"><h3>Empresas activas</h3><p id="demoActiveCompanies">—</p><span>Ver empresas</span></a>
+        <a class="metric-card demo-metric-link" href="monitoreo.html?status=IN_PROGRESS"><h3>Viajes en curso</h3><p id="demoActiveTrips">—</p><span>Ir al monitoreo</span></a>
+        <a class="metric-card demo-metric-link" href="infracciones.html"><h3>Casos sin resolver</h3><p id="demoOpenCases">—</p><span>Ver infracciones</span></a>
+      </div>
+    </section>
+
+    <section class="content-panel" aria-labelledby="applicationsTitle">
+      <div class="section-heading">
+        <h2 id="applicationsTitle">Solicitudes de empresa <span class="count-label" id="applicationCount"></span></h2>
+        <div class="form-field" style="min-width: 200px;">
+          <label for="statusFilter" class="sr-only">Filtrar por estado</label>
+          <select id="statusFilter">
+            <option value="PENDING" selected>Pendientes</option>
+            <option value="">Todos los estados</option>
+            <option value="APPROVED">Aprobadas</option>
+            <option value="REJECTED">Rechazadas</option>
+          </select>
+        </div>
+      </div>
+
+      <p class="empty-state" id="applicationsState">Cargando solicitudes…</p>
+      <div class="table-scroll" id="applicationsTable" role="region" aria-label="Tabla de solicitudes de empresa" tabindex="0" hidden>
+        <table>
+          <caption class="sr-only">Solicitudes de alta de empresa</caption>
+          <thead>
+            <tr>
+              <th scope="col">ID</th>
+              <th scope="col">RUT</th>
+              <th scope="col">Razón social / Nombre comercial</th>
+              <th scope="col">Dirección</th>
+              <th scope="col">Solicitante</th>
+              <th scope="col">Estado</th>
+              <th scope="col">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="applicationRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="content-panel" aria-labelledby="companiesTitle" style="margin-top: 24px;">
+      <div class="section-heading">
+        <h2 id="companiesTitle">Gestión de empresas <span class="count-label" id="companyCount"></span></h2>
+        <button class="primary-button" type="button" id="addCompanyButton">Agregar empresa</button>
+      </div>
+      <p class="status-message" id="companiesStatus" role="status" aria-live="polite"></p>
+      <p class="empty-state" id="companiesState">Cargando empresas…</p>
+      <div class="table-scroll" id="companiesTable" role="region" aria-label="Tabla de empresas" tabindex="0" hidden>
+        <table>
+          <caption class="sr-only">Empresas de transporte registradas, activas y dadas de baja</caption>
+          <thead>
+            <tr>
+              <th scope="col">RUT</th>
+              <th scope="col">Razón social / Nombre comercial</th>
+              <th scope="col">Dirección</th>
+              <th scope="col">Responsable</th>
+              <th scope="col">Estado</th>
+              <th scope="col">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="companyRows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="rejectDialog" aria-labelledby="rejectDialogTitle">
+    <form id="rejectForm">
+      <h2 id="rejectDialogTitle">Rechazar solicitud de empresa</h2>
+      <p class="field-hint">Indicá el motivo de rechazo para la solicitud <strong id="rejectCompanyLabel"></strong>. El solicitante verá este motivo en su panel.</p>
+      <div class="form-field" style="margin-top: 16px;">
+        <label for="rejectionReasonInput">Motivo de rechazo</label>
+        <input id="rejectionReasonInput" name="rejectionReason" type="text" maxlength="500" required placeholder="Ej: Documentación de RUT incompleta">
+      </div>
+      <p class="status-message" id="rejectStatus" role="status" aria-live="polite"></p>
+      <div class="form-actions">
+        <button class="secondary-button" type="button" id="cancelRejectButton">Cancelar</button>
+        <button class="danger-button" type="submit">Confirmar rechazo</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- CU-20 2.A y 2.B: alta directa y modificación -->
+  <dialog id="companyDialog" aria-labelledby="companyDialogTitle">
+    <form id="companyForm" novalidate>
+      <h2 id="companyDialogTitle">Agregar empresa</h2>
+      <p class="field-hint" id="companyDialogHint">La empresa queda activa y el usuario indicado pasa a ser su responsable.</p>
+      <div class="form-grid" style="margin-top: 16px;">
+        <div class="form-field">
+          <label for="companyRutInput">RUT</label>
+          <input id="companyRutInput" name="rut" type="text" maxlength="20" inputmode="numeric" required>
+        </div>
+        <div class="form-field">
+          <label for="companyLegalNameInput">Razón social</label>
+          <input id="companyLegalNameInput" name="legalName" type="text" maxlength="200" required>
+        </div>
+        <div class="form-field">
+          <label for="companyCommercialNameInput">Nombre comercial <span class="field-hint">(opcional)</span></label>
+          <input id="companyCommercialNameInput" name="commercialName" type="text" maxlength="200">
+        </div>
+        <div class="form-field">
+          <label for="companyAddressInput">Dirección</label>
+          <input id="companyAddressInput" name="address" type="text" maxlength="300" required>
+        </div>
+        <div class="form-field" id="responsibleField">
+          <label for="companyResponsibleInput">Cédula del responsable</label>
+          <input id="companyResponsibleInput" name="responsibleNationalId" type="text" maxlength="20" inputmode="numeric" required>
+        </div>
+      </div>
+      <p class="status-message" id="companyFormStatus" role="status" aria-live="polite"></p>
+      <div class="form-actions">
+        <button class="secondary-button" type="button" id="cancelCompanyButton">Cancelar</button>
+        <button class="primary-button" type="submit" id="saveCompanyButton">Confirmar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- CU-20 2.C: baja lógica -->
+  <dialog id="deactivateDialog" aria-labelledby="deactivateDialogTitle">
+    <form id="deactivateForm" novalidate>
+      <h2 id="deactivateDialogTitle">Dar de baja empresa</h2>
+      <p class="field-hint">Vas a dar de baja a <strong id="deactivateCompanyLabel"></strong>. Deja de aparecer en la información pública y no puede registrar viajes nuevos. Su historial se conserva y la baja no se puede revertir.</p>
+      <div class="form-field" style="margin-top: 16px;">
+        <label for="deactivateReasonInput">Motivo de la baja</label>
+        <input id="deactivateReasonInput" name="reason" type="text" maxlength="500" required placeholder="Ej: Cese de actividad comunicado por la empresa">
+      </div>
+      <p class="status-message" id="deactivateStatus" role="status" aria-live="polite"></p>
+      <div class="form-actions">
+        <button class="secondary-button" type="button" id="cancelDeactivateButton">Cancelar</button>
+        <button class="danger-button" type="submit">Confirmar baja</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- CU-20 2.D: fiscalización de la empresa -->
+  <dialog id="inspectionDialog" aria-labelledby="inspectionDialogTitle">
+    <h2 id="inspectionDialogTitle">Fiscalización de <span id="inspectionCompanyLabel"></span></h2>
+    <p class="empty-state" id="inspectionState">Cargando casos…</p>
+    <div class="table-scroll" id="inspectionTable" role="region" aria-label="Casos de fiscalización de la empresa" tabindex="0" hidden>
+      <table>
+        <caption class="sr-only">Casos de fiscalización de la empresa</caption>
+        <thead>
+          <tr>
+            <th scope="col">Fecha</th>
+            <th scope="col">Tipo</th>
+            <th scope="col">Vehículo</th>
+            <th scope="col">Viaje</th>
+            <th scope="col">Estado</th>
+          </tr>
+        </thead>
+        <tbody id="inspectionRows"></tbody>
+      </table>
+    </div>
+    <div class="form-actions">
+      <button class="secondary-button" type="button" id="closeInspectionButton">Cerrar</button>
+    </div>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,66 @@
+# Maven
+**/target/
+*.class
+
+# Variables y secretos
+.env
+.env.*
+!.env.example
+
+# Eclipse
+.classpath
+.project
+.settings/
+.metadata/
+.factorypath
+
+# IntelliJ
+.idea/
+*.iml
+
+# VS Code
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# WildFly local
+standalone/
+domain/
+*.deployed
+*.failed
+*.isdeploying
+*.pending
+*.undeployed
+
+# Docker overrides
+docker-compose.override.yml
+
+# Python / Mocks
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Android / Gradle (carga-mobile)
+**/build/
+.gradle/
+**/local.properties
+*.apk
+*.aab
+*.ap_
+*.dex
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Editor backup files
+*~
+# WildFly: se ignoran binarios y descargas, pero no la configuración que copia el Dockerfile
+wildfly/*
+!wildfly/*.cli
+!wildfly/*.xml

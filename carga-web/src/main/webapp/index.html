@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>carga.uy | Acceso</title>
+  <link rel="icon" type="image/png" href="assets/img/isotipo.png?v=2">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script defer src="assets/js/demo.js"></script>
+  <script defer src="assets/js/api.js"></script>
+  <script defer src="assets/js/auth.js"></script>
+</head>
+<body data-scope="frontoffice">
+  <main class="page-shell">
+    <section class="home-panel" aria-labelledby="home-title">
+      <div class="brand-line">
+        <span class="brand-mark" aria-hidden="true">cu</span>
+        <span>carga.uy</span>
+      </div>
+
+      <div>
+        <p class="eyebrow">Grupo 1 - TSI-JEE 2026</p>
+        <h1 id="home-title">Tu empresa en movimiento.</h1>
+        <p class="lead">Gestioná los vehículos, choferes y viajes de tu empresa, o solicitá la habilitación de una nueva empresa ante los funcionarios.</p>
+        <nav class="public-entry" aria-label="Consultas sin cuenta">
+          <a class="secondary-button button-link" href="publico.html">Información pública</a>
+          <a class="secondary-button button-link" href="permisos.html">Validar permisos por RUT</a>
+          <p class="field-hint">Accedé a las cifras de transporte y consultá permisos sin iniciar sesión.</p>
+        </nav>
+      </div>
+
+      <div class="route-visual" aria-hidden="true">
+        <span class="route-node route-node-a"></span>
+        <span class="route-node route-node-b"></span>
+        <span class="route-node route-node-c"></span>
+        <span class="route-line route-line-a"></span>
+        <span class="route-line route-line-b"></span>
+        <span class="truck-block truck-cab"></span>
+        <span class="truck-block truck-body"></span>
+      </div>
+    </section>
+
+    <section class="auth-panel" aria-label="Autenticación">
+      <div class="tab-list" role="tablist" aria-label="Opciones de acceso">
+        <button class="tab-button active" type="button" role="tab" aria-selected="true" aria-controls="loginPanel" id="loginTab" data-tab="login">
+          Ingresar
+        </button>
+        <button class="tab-button" type="button" role="tab" aria-selected="false" aria-controls="signupPanel" id="signupTab" data-tab="signup">
+          Crear cuenta
+        </button>
+      </div>
+
+      <form class="auth-form" id="loginPanel" aria-labelledby="loginTab">
+        <div class="form-heading">
+          <h2>Ingresá al portal</h2>
+        </div>
+
+        <label for="loginEmail">Correo electrónico</label>
+        <input id="loginEmail" name="email" type="email" autocomplete="email" required>
+
+        <label for="loginPassword">Contraseña</label>
+        <input id="loginPassword" name="password" type="password" autocomplete="current-password" required>
+
+        <button class="primary-button" type="submit">Ingresar</button>
+      </form>
+
+      <form class="auth-form" id="signupPanel" aria-labelledby="signupTab" hidden>
+        <div class="form-heading">
+          <h2>Creá tu cuenta</h2>
+        </div>
+
+        <label for="signupEmail">Correo electrónico</label>
+        <input id="signupEmail" name="email" type="email" autocomplete="email" required>
+
+        <label for="signupNationalId">Documento</label>
+        <input id="signupNationalId" name="nationalId" type="text" autocomplete="off" maxlength="20" required>
+
+        <label for="signupPassword">Contraseña</label>
+        <input id="signupPassword" name="password" type="password" autocomplete="new-password" minlength="6" required>
+
+        <button class="primary-button" type="submit">Crear cuenta</button>
+      </form>
+
+      <div class="demo-access">
+        <button class="primary-button" type="button" id="gubuyButton">Ingresar con Keycloak</button>
+        <p class="field-hint">Ingresá con tu identidad digital. Según tu rol accederás al panel de empresa, de funcionario o al registro de nueva empresa.</p>
+      </div>
+
+      <div class="demo-access">
+        <label for="demoRoleSelect">Rol para modo de prueba</label>
+        <select id="demoRoleSelect" style="margin: 6px 0 10px;">
+          <option value="RESPONSIBLE">Responsable de empresa</option>
+          <option value="OFFICIAL">Funcionario</option>
+          <option value="CITIZEN">Usuario sin rol (Registrar mi empresa)</option>
+        </select>
+        <button class="secondary-button" type="button" id="demoButton">Probar con datos de ejemplo</button>
+        <p class="field-hint">Explorá el panel sin crear una cuenta. Los datos de prueba quedan en esta pestaña. ¿Sos administrador o autoridad? <a href="backoffice/index.html">Ingresá al portal interno</a>.</p>
+      </div>
+
+      <p class="status-message" id="statusMessage" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+</body>
+</html>

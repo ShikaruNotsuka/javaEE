@@ -1,0 +1,15 @@
+embed-server --server-config=standalone.xml --admin-only=true --std-out=echo
+
+if (outcome == success) of /subsystem=datasources/data-source=Pr1DS:read-resource
+    /subsystem=datasources/data-source=Pr1DS:remove
+end-if
+
+if (outcome == success) of /deployment=postgresql-42.7.13.jar:read-resource
+    /deployment=postgresql-42.7.13.jar:remove
+end-if
+
+if (outcome == success) of /deployment=pr1.ear:read-resource
+    /deployment=pr1.ear:remove
+end-if
+
+stop-embedded-server

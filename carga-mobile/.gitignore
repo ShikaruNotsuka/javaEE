@@ -1,0 +1,14 @@
+# Ignorar artefactos de compilación de Gradle y Android Studio
+build/
+app/build/
+.gradle/
+.idea/
+local.properties
+*.iml
+*.apk
+*.aab
+*.ap_
+*.dex
+captures/
+.externalNativeBuild/
+.cxx/

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>carga.uy | Portal interno · Auditoría</title>
+  <link rel="icon" type="image/png" href="../../assets/img/isotipo.png?v=2">
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+  <script defer src="../../assets/js/demo.js"></script>
+  <script defer src="../../assets/js/api.js"></script>
+  <script defer src="../../assets/js/layout.js"></script>
+  <script defer src="../../assets/js/backoffice-auditoria.js"></script>
+</head>
+<body class="app-body" data-scope="backoffice" data-roles="ADMINISTRATOR" data-page="admin-auditoria" hidden>
+  <a class="skip-link" href="#mainContent">Saltar al contenido</a>
+  <header class="app-header" id="appHeader"></header>
+  <main class="app-main" id="mainContent">
+    <div class="page-heading">
+      <div>
+        <p class="eyebrow">Portal interno · Administrador</p>
+        <h1>Auditoría de habilitaciones</h1>
+        <p class="lead">Registro inmutable de altas, aprobaciones de empresa, vinculaciones de choferes, cambios de rol y desactivaciones.</p>
+      </div>
+    </div>
+
+    <p class="status-message" id="pageStatus" role="status" aria-live="polite"></p>
+
+    <section class="content-panel" aria-labelledby="auditTitle">
+      <div class="section-heading">
+        <h2 id="auditTitle">Historial de eventos <span class="count-label" id="auditCount"></span></h2>
+        <button class="secondary-button compact-button" type="button" id="refreshAuditButton">Actualizar</button>
+      </div>
+
+      <form id="filterAuditForm" class="form-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-top: 16px;">
+        <div class="form-field">
+          <label for="auditEntityType">Entidad</label>
+          <select id="auditEntityType" name="entityType">
+            <option value="">Todas las entidades</option>
+            <option value="APP_USER">Usuarios</option>
+            <option value="COMPANY_APPLICATION">Solicitudes de empresa</option>
+            <option value="COMPANY">Empresas y choferes</option>
+            <option value="INSPECTION_PARAMETER">Parámetros de fiscalización</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="auditQuery">Buscar por actor, acción o detalle</label>
+          <input id="auditQuery" name="q" type="search" placeholder="Ej: RUT o correo">
+        </div>
+      </form>
+
+      <p class="empty-state" id="listState">Cargando auditoría…</p>
+      <div class="table-scroll" id="auditTable" role="region" aria-label="Tabla de auditoría" tabindex="0" hidden>
+        <table>
+          <caption class="sr-only">Registros de auditoría de solo lectura</caption>
+          <thead>
+            <tr>
+              <th scope="col">ID</th>
+              <th scope="col">Fecha / Hora</th>
+              <th scope="col">Acción</th>
+              <th scope="col">Entidad</th>
+              <th scope="col">Realizado por</th>
+              <th scope="col">Detalle</th>
+            </tr>
+          </thead>
+          <tbody id="auditRows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

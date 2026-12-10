@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>carga.uy | Portal interno</title>
+  <link rel="icon" type="image/png" href="../assets/img/isotipo.png?v=2">
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <script defer src="../assets/js/demo.js"></script>
+  <script defer src="../assets/js/api.js"></script>
+  <script defer src="../assets/js/backoffice-auth.js"></script>
+</head>
+<body data-scope="backoffice">
+  <main class="page-shell">
+    <section class="home-panel" aria-labelledby="backoffice-title">
+      <div class="brand-line">
+        <span class="brand-mark" aria-hidden="true">cu</span>
+        <span>carga.uy · Portal interno</span>
+      </div>
+
+      <div>
+        <p class="eyebrow">Acceso interno · CU-17</p>
+        <h1 id="backoffice-title">Administración y Autoridad.</h1>
+        <p class="lead">Ingreso exclusivo para administradores del sistema y autoridades nacionales. Una sesión del portal ciudadano no otorga acceso a este portal.</p>
+      </div>
+
+      <div class="route-visual" aria-hidden="true">
+        <span class="route-node route-node-a"></span>
+        <span class="route-node route-node-b"></span>
+        <span class="route-node route-node-c"></span>
+        <span class="route-line route-line-a"></span>
+        <span class="route-line route-line-b"></span>
+        <span class="truck-block truck-cab"></span>
+        <span class="truck-block truck-body"></span>
+      </div>
+    </section>
+
+    <section class="auth-panel" aria-label="Autenticación del portal interno">
+      <form class="auth-form" id="backofficeLoginForm">
+        <div class="form-heading">
+          <h2>Ingreso al portal interno</h2>
+        </div>
+
+        <label for="backofficeEmail">Correo electrónico institucional</label>
+        <input id="backofficeEmail" name="email" type="email" autocomplete="username" required>
+
+        <label for="backofficePassword">Contraseña</label>
+        <input id="backofficePassword" name="password" type="password" autocomplete="current-password" required>
+
+        <button class="primary-button" type="submit" id="backofficeLoginButton">Ingresar al portal interno</button>
+      </form>
+
+      <div class="demo-access">
+        <label for="backofficeDemoRole">Rol para modo de prueba (portal interno)</label>
+        <select id="backofficeDemoRole" style="margin: 6px 0 10px;">
+          <option value="ADMINISTRATOR">Administrador</option>
+          <option value="AUTHORITY">Autoridad</option>
+        </select>
+        <button class="secondary-button" type="button" id="backofficeDemoButton">Probar el portal interno con datos de ejemplo</button>
+        <p class="field-hint">El registro público no está habilitado en el portal interno. <a href="../index.html">Ir al portal ciudadano</a>.</p>
+      </div>
+
+      <p class="status-message" id="statusMessage" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+</body>
+</html>

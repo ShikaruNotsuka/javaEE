@@ -1,0 +1,95 @@
+param(
+    [ValidateRange(1024, 65535)][int]$Port = 18080,
+    [switch]$SkipBuild,
+    [switch]$KeepRunning
+)
+
+$ErrorActionPreference = 'Stop'
+$taskRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+$taskProject = 'carga-public-test-' + [guid]::NewGuid().ToString('N').Substring(0, 8)
+$taskDirectory = Join-Path $taskRoot "target/$taskProject"
+$null = New-Item -ItemType Directory -Path $taskDirectory -Force
+$taskCompose = Join-Path $taskDirectory 'compose.yml'
+$taskMigrations = (Join-Path $taskRoot 'supabase/migrations').Replace('\', '/')
+$taskJwt = [guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')
+$taskPreviousUrl = $env:PUBLIC_API_TEST_URL
+$taskPreviousDb = $env:PUBLIC_API_TEST_DB
+$taskSucceeded = $false
+
+@"
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: public_api_test
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: public_test_only
+    tmpfs:
+      - /var/lib/postgresql/data
+    volumes:
+      - type: bind
+        source: "$taskMigrations"
+        target: /docker-entrypoint-initdb.d
+        read_only: true
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U postgres -d public_api_test']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  app:
+    image: carga-public-api-test:local
+    environment:
+      DB_HOST: db
+      DB_PORT: '5432'
+      DB_NAME: public_api_test
+      DB_USER: postgres
+      DB_PASSWORD: public_test_only
+      DB_SSLMODE: disable
+      JWT_SECRET: $taskJwt
+    ports:
+      - '127.0.0.1:${Port}:8080'
+    depends_on:
+      db:
+        condition: service_healthy
+"@ | Set-Content -LiteralPath $taskCompose -Encoding UTF8
+
+try {
+    if (-not $SkipBuild) {
+        docker build --tag carga-public-api-test:local $taskRoot
+        if ($LASTEXITCODE -ne 0) { throw 'Docker build failed.' }
+    }
+    docker compose -p $taskProject -f $taskCompose up -d
+    if ($LASTEXITCODE -ne 0) { throw 'Could not start the disposable test environment.' }
+    $taskDatabase = (docker compose -p $taskProject -f $taskCompose ps -q db).Trim()
+    if ($LASTEXITCODE -ne 0 -or $taskDatabase -notmatch '^[a-f0-9]{12,64}$') { throw 'Missing test database container.' }
+    Get-Content -Raw -Encoding UTF8 (Join-Path $taskRoot 'tests/integration/public-information.sql') |
+        docker exec -i $taskDatabase psql -U postgres -d public_api_test -v ON_ERROR_STOP=1
+    if ($LASTEXITCODE -ne 0) { throw 'Could not load test fixtures.' }
+
+    $taskBaseUrl = "http://localhost:$Port/carga-uy"
+    $taskReady = $false
+    for ($attempt = 0; $attempt -lt 120; $attempt++) {
+        try {
+            $taskHealth = Invoke-RestMethod "$taskBaseUrl/api/health" -TimeoutSec 3
+            if ($taskHealth.status -eq 'UP') { $taskReady = $true; break }
+        } catch { }
+        Start-Sleep -Milliseconds 1000
+    }
+    if (-not $taskReady) { throw 'WildFly did not become healthy.' }
+    $env:PUBLIC_API_TEST_URL = $taskBaseUrl
+    $env:PUBLIC_API_TEST_DB = $taskDatabase
+    node --test (Join-Path $taskRoot 'tests/integration/public-api.test.cjs')
+    if ($LASTEXITCODE -ne 0) { throw 'Public API integration tests failed.' }
+    $taskSucceeded = $true
+    if ($KeepRunning) {
+        Write-Output "Review: $taskBaseUrl/publico.html"
+        Write-Output "Stop: docker compose -p $taskProject -f `"$taskCompose`" down"
+    }
+} finally {
+    $env:PUBLIC_API_TEST_URL = $taskPreviousUrl
+    $env:PUBLIC_API_TEST_DB = $taskPreviousDb
+    if (-not ($KeepRunning -and $taskSucceeded)) {
+        docker compose -p $taskProject -f $taskCompose logs --tail 40 app
+        docker compose -p $taskProject -f $taskCompose down
+    }
+}

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Por defecto todo tráfico HTTP bloqueado -->
+    <base-config cleartextTrafficPermitted="false" />
+
+    <!-- Solo en build debug: 10.0.2.2 (WildFly / Docker en el host del emulador) y localhost
+         (con adb reverse, para el ingreso con Keycloak: la URI de vuelta usa localhost) -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">10.0.2.2</domain>
+        <domain includeSubdomains="false">localhost</domain>
+    </domain-config>
+</network-security-config>

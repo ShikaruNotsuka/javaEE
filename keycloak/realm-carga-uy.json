@@ -1,0 +1,189 @@
+{
+  "realm": "carga-uy",
+  "displayName": "carga.uy",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "resetPasswordAllowed": false,
+  "rememberMe": false,
+  "internationalizationEnabled": true,
+  "supportedLocales": [
+    "es"
+  ],
+  "defaultLocale": "es",
+  "components": {
+    "org.keycloak.userprofile.UserProfileProvider": [
+      {
+        "providerId": "declarative-user-profile",
+        "subComponents": {},
+        "config": {
+          "kc.user.profile.config": [
+            "{\"attributes\":[{\"name\":\"username\",\"displayName\":\"${username}\",\"validations\":{\"length\":{\"min\":3,\"max\":255},\"username-prohibited-characters\":{},\"up-username-not-idn-homograph\":{}},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"email\",\"displayName\":\"${email}\",\"validations\":{\"email\":{},\"length\":{\"max\":255}},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"firstName\",\"displayName\":\"${firstName}\",\"validations\":{\"length\":{\"max\":255},\"person-name-prohibited-characters\":{}},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"lastName\",\"displayName\":\"${lastName}\",\"validations\":{\"length\":{\"max\":255},\"person-name-prohibited-characters\":{}},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"numero_documento\",\"displayName\":\"Cédula\",\"validations\":{\"length\":{\"max\":20}},\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\"]},\"multivalued\":false}],\"groups\":[{\"name\":\"user-metadata\",\"displayHeader\":\"User metadata\",\"displayDescription\":\"Attributes, which refer to user metadata\"}]}"
+          ]
+        }
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "carga-app",
+      "name": "carga.uy",
+      "description": "Componente central de carga.uy (CU-01). Flujo de código con client_secret. El mapper numero_documento pone la cédula en el userinfo, como ID Uruguay.",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${KC_CARGA_APP_SECRET:carga-app-dev-secret}",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "frontchannelLogout": false,
+      "redirectUris": [
+        "http://localhost:8080/carga-uy/api/auth/gubuy/callback",
+        "http://10.0.2.2:8080/carga-uy/api/auth/gubuy/callback",
+        "${KC_CARGA_APP_REDIRECT_URI:http://localhost:8080/carga-uy/api/auth/gubuy/callback}"
+      ],
+      "webOrigins": [],
+      "attributes": {
+        "post.logout.redirect.uris": "+"
+      },
+      "protocolMappers": [
+        {
+          "name": "numero_documento",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "numero_documento",
+            "claim.name": "numero_documento",
+            "jsonType.label": "String",
+            "userinfo.token.claim": "true",
+            "id.token.claim": "true",
+            "access.token.claim": "false",
+            "introspection.token.claim": "false",
+            "multivalued": "false"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "responsable",
+      "email": "responsable@demo.carga.uy",
+      "emailVerified": true,
+      "firstName": "Responsable",
+      "lastName": "Demo",
+      "enabled": true,
+      "attributes": {
+        "numero_documento": [
+          "12345678"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Demo1234",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "chofer",
+      "email": "chofer@demo.carga.uy",
+      "emailVerified": true,
+      "firstName": "Chofer",
+      "lastName": "Demo",
+      "enabled": true,
+      "attributes": {
+        "numero_documento": [
+          "87654321"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Demo1234",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "autoridad",
+      "email": "autoridad@demo.carga.uy",
+      "emailVerified": true,
+      "firstName": "Autoridad",
+      "lastName": "Demo",
+      "enabled": true,
+      "attributes": {
+        "numero_documento": [
+          "90000019"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Demo1234",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "funcionario",
+      "email": "funcionario@demo.carga.uy",
+      "emailVerified": true,
+      "firstName": "Funcionario",
+      "lastName": "Demo",
+      "enabled": true,
+      "attributes": {
+        "numero_documento": [
+          "90000029"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Demo1234",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "ciudadano",
+      "email": "ciudadano@demo.carga.uy",
+      "emailVerified": true,
+      "firstName": "Ciudadano",
+      "lastName": "Nuevo",
+      "enabled": true,
+      "attributes": {
+        "numero_documento": [
+          "45678901"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Demo1234",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "sincedula",
+      "email": "sincedula@demo.carga.uy",
+      "emailVerified": true,
+      "firstName": "Sin",
+      "lastName": "Cedula",
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Demo1234",
+          "temporary": false
+        }
+      ]
+    }
+  ]
+}

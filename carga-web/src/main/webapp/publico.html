@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>carga.uy | Información pública</title>
+  <link rel="icon" type="image/png" href="assets/img/isotipo.png?v=2">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script defer src="assets/js/publico.js"></script>
+</head>
+<body class="app-body">
+  <header class="app-header">
+    <a class="brand-line brand-link" href="index.html"><span class="brand-mark" aria-hidden="true">cu</span>carga.uy</a>
+    <nav class="app-nav public-nav" aria-label="Navegación pública">
+      <a href="publico.html" aria-current="page">Información pública</a>
+      <a href="permisos.html">Validar permisos</a>
+      <a href="index.html">Ingresar al portal</a>
+    </nav>
+  </header>
+  <main class="app-main public-main">
+    <div class="page-heading">
+      <div>
+        <p class="eyebrow">Consulta sin cuenta</p>
+        <h1>El transporte de carga en cifras</h1>
+        <p class="lead">Información nacional agregada de empresas, vehículos y viajes registrados en carga.uy.</p>
+      </div>
+    </div>
+    <section class="content-panel" aria-labelledby="privacyTitle">
+      <h2 id="privacyTitle">Cómo protegemos la información</h2>
+      <p>Solo publicamos cifras que reúnen al menos cinco empresas. Para viajes también se requieren cinco vehículos y cinco choferes distintos en cada mes. Los grupos menores se muestran como «Dato reservado», incluso si no hay registros.</p>
+      <p class="field-hint">No se publican nombres, RUT, matrículas ni recorridos. Para consultar una empresa concreta, usá la <a href="permisos.html">validación de permisos por RUT</a>.</p>
+    </section>
+    <section class="content-panel" aria-labelledby="statisticsTitle">
+      <h2 id="statisticsTitle">Consultá las cifras</h2>
+      <form id="statisticsForm" class="public-form">
+        <label for="statisticsYear">Año de los viajes realizados</label>
+        <input id="statisticsYear" name="year" type="number" min="2000" step="1" required>
+        <button class="primary-button" id="statisticsSubmit" type="submit">Consultar cifras</button>
+      </form>
+      <p class="status-message" id="statisticsStatus" role="status" aria-live="polite"></p>
+      <div id="statisticsResult" hidden>
+        <h3>Empresas y vehículos en la actualidad</h3>
+        <p class="field-hint" id="snapshotDate"></p>
+        <dl class="public-metrics">
+          <div><dt>Empresas habilitadas</dt><dd id="enabledCompanies"></dd></div>
+          <div><dt>Vehículos habilitados</dt><dd id="enabledVehicles"></dd></div>
+        </dl>
+        <p class="field-hint">Vehículos de empresas activas con permiso e ITV vigentes a la fecha de consulta. Estas cifras actuales son independientes del año seleccionado.</p>
+        <div class="table-scroll">
+          <table>
+            <caption id="tripsCaption">Viajes realizados por mes</caption>
+            <thead><tr><th scope="col">Mes</th><th scope="col">Viajes finalizados</th></tr></thead>
+            <tbody id="completedTrips"></tbody>
+          </table>
+        </div>
+        <p class="field-hint">Se cuenta cada viaje una vez, según su primer evento de finalización en horario de Uruguay. Solo se muestran meses cerrados; no se publica un total anual.</p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

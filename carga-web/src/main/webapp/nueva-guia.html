@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>carga.uy | Nueva guía y asignar viaje</title>
+  <link rel="icon" type="image/png" href="assets/img/isotipo.png?v=2">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script defer src="assets/js/demo.js"></script>
+  <script defer src="assets/js/api.js"></script>
+  <script defer src="assets/js/layout.js"></script>
+  <script defer src="assets/js/nueva-guia.js"></script>
+</head>
+<body class="app-body" data-page="viajes" hidden>
+  <a class="skip-link" href="#mainContent">Saltar al contenido</a>
+  <header class="app-header" id="appHeader"></header>
+  <main class="app-main" id="mainContent">
+    <div class="page-heading">
+      <div><p class="eyebrow">Mi empresa</p><h1>Nueva guía y asignar viaje</h1>
+        <p class="lead">Registrá la carga y asigná un vehículo y un chofer de tu empresa.</p></div>
+      <a class="secondary-button button-link" href="viajes.html">Volver a viajes</a>
+    </div>
+    <p class="status-message" id="optionsStatus" role="status" aria-live="polite"></p>
+    <button class="secondary-button compact-button" type="button" id="retryOptionsButton">Actualizar vehículos y choferes</button>
+    <!-- Formulario y vista previa de Mateo: feature/new.guide+entities-sparano,
+         frontoffice/ciudadanos/nueva-guia.html. Adaptado al DTO de B3 y al guard compartido. -->
+    <section class="content-panel guide-layout" aria-label="Guía y asignación">
+      <form id="tripForm">
+        <h2>Datos de la guía</h2>
+        <div class="form-grid">
+          <div class="form-field"><label for="origin">Origen</label>
+            <input id="origin" name="origin" type="text" maxlength="300" required></div>
+          <div class="form-field"><label for="destination">Destino</label>
+            <input id="destination" name="destination" type="text" maxlength="300" required></div>
+          <div class="form-field"><label for="clientIndustry">Rubro del cliente</label>
+            <input id="clientIndustry" name="clientIndustry" type="text" maxlength="160" required></div>
+          <div class="form-field"><label for="cargoVolume">Volumen (m³)</label>
+            <input id="cargoVolume" name="cargoVolume" type="number" step="0.01" min="0.01" max="9999999999.99" required></div>
+          <div class="form-field"><label for="guideAt">Fecha y hora (Montevideo)</label>
+            <input id="guideAt" name="guideAt" type="datetime-local" step="60" aria-describedby="guideDateHint" required></div>
+          <div class="form-field"><label for="vehicleId">Vehículo de la empresa</label>
+            <select id="vehicleId" name="vehicleId" required disabled><option value="">Cargando vehículos…</option></select></div>
+          <div class="form-field"><label for="driverId">Chofer de la empresa</label>
+            <select id="driverId" name="driverId" required disabled><option value="">Cargando choferes…</option></select></div>
+        </div>
+        <p class="field-hint" id="guideDateHint">La fecha debe ser de hoy o posterior. El vehículo debe tener permiso e ITV vigentes para ese día y capacidad suficiente para la carga.</p>
+        <p class="status-message" id="tripStatus" role="status" aria-live="polite"></p>
+        <div class="form-actions"><button class="primary-button" type="submit" id="createTripButton" disabled>Crear guía y asignar viaje</button></div>
+      </form>
+      <aside class="guide-summary" aria-labelledby="previewTitle">
+        <h2 id="previewTitle">Vista previa</h2>
+        <dl>
+          <dt>Estado inicial</dt><dd id="previewStatus">Asignado</dd>
+          <dt>Ruta</dt><dd id="previewRoute">Sin indicar</dd>
+          <dt>Rubro</dt><dd id="previewIndustry">Sin indicar</dd>
+          <dt>Volumen</dt><dd id="previewVolume">Sin indicar</dd>
+          <dt>Fecha y hora (Montevideo)</dt><dd id="previewDate">Sin indicar</dd>
+          <dt>Vehículo</dt><dd id="previewVehicle">Sin seleccionar</dd>
+          <dt>Chofer</dt><dd id="previewDriver">Sin seleccionar</dd>
+        </dl>
+      </aside>
+    </section>
+  </main>
+</body>
+</html>

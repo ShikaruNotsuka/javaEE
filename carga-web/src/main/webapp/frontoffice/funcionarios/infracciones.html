@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>carga.uy | Funcionario · Bandeja de Infracciones</title>
+  <link rel="icon" type="image/png" href="../../assets/img/isotipo.png?v=2">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script defer src="../../assets/js/demo.js"></script>
+  <script defer src="../../assets/js/semana05-demo.js"></script>
+  <script defer src="../../assets/js/api.js"></script>
+  <script defer src="../../assets/js/ui.js"></script>
+  <script defer src="../../assets/js/layout.js"></script>
+  <script defer src="../../assets/js/infracciones.js"></script>
+</head>
+<body class="app-body" data-scope="frontoffice" data-roles="OFFICIAL" data-page="funcionario-infracciones" hidden>
+  <a class="skip-link" href="#mainContent">Saltar al contenido</a>
+  <header class="app-header" id="appHeader"></header>
+  <main class="app-main" id="mainContent">
+    <div class="page-heading">
+      <div>
+        <p class="eyebrow">Portal de Funcionario · CU-23</p>
+        <h1>Bandeja de infracciones</h1>
+        <p class="lead">Consultá los casos de fiscalización detectados, revisá la evidencia técnica y confirmá o desestimá cada infracción dejando constancia del motivo.</p>
+      </div>
+      <div class="row-actions">
+        <a class="secondary-button button-link" id="openMonitoreoLink" href="monitoreo.html">Monitoreo de viajes</a>
+        <button class="secondary-button" type="button" id="refreshCasesButton">Actualizar</button>
+      </div>
+    </div>
+
+    <p class="status-message" id="pageStatus" role="status" aria-live="polite"></p>
+
+    <section class="content-panel" aria-labelledby="casesListTitle">
+      <div class="section-heading">
+        <h2 id="casesListTitle">Casos de fiscalización <span class="count-label" id="casesCount"></span></h2>
+      </div>
+
+      <form class="filter-bar" id="infraccionesFilterForm">
+        <div class="form-field">
+          <label for="statusFilter">Estado</label>
+          <select id="statusFilter" name="status">
+            <option value="">Todos los estados</option>
+            <option value="DETECTED">Detectado</option>
+            <option value="NOTIFIED">Notificado</option>
+            <option value="IN_RESPONSE_PERIOD">Descargo en proceso</option>
+            <option value="CONFIRMED">Confirmado</option>
+            <option value="DISMISSED">Desestimado</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="caseTypeFilter">Tipo de infracción</label>
+          <select id="caseTypeFilter" name="caseType">
+            <option value="">Todos los tipos</option>
+            <option value="OVERWEIGHT">Exceso de carga</option>
+            <option value="EXPIRED_PERMIT">Sin habilitación / ITV vencida</option>
+            <option value="UNDECLARED_TRIP">Viaje sin guía</option>
+            <option value="ROUTE_DEVIATION">Desvío de ruta</option>
+          </select>
+        </div>
+        <button class="primary-button" type="submit" id="applyFiltersButton">Filtrar</button>
+        <button class="secondary-button" type="button" id="resetFiltersButton">Limpiar</button>
+      </form>
+
+      <p class="empty-state" id="casesState">Cargando casos de fiscalización…</p>
+      <div class="table-scroll" id="casesTableWrap" role="region" aria-label="Tabla de casos de fiscalización" tabindex="0" hidden>
+        <table>
+          <caption class="sr-only">Casos de fiscalización ordenados por fecha de detección</caption>
+          <thead>
+            <tr>
+              <th scope="col">ID</th>
+              <th scope="col">Fecha</th>
+              <th scope="col">Tipo</th>
+              <th scope="col">Vehículo</th>
+              <th scope="col">Empresa</th>
+              <th scope="col">Viaje</th>
+              <th scope="col">Estado</th>
+              <th scope="col">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="caseRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="content-panel" id="caseDetailPanel" aria-labelledby="caseDetailTitle" hidden>
+      <div class="section-heading">
+        <h2 id="caseDetailTitle">Detalle del caso</h2>
+        <button class="secondary-button compact-button" type="button" id="backToInboxButton">Volver a la bandeja</button>
+      </div>
+
+      <p class="status-message" id="caseDetailStatus" role="status" aria-live="polite"></p>
+
+      <h3 class="detail-heading">Datos generales y actores</h3>
+      <dl class="detail-grid" id="caseSummaryGrid"></dl>
+
+      <h3 class="detail-heading">Evidencia técnica registrada</h3>
+      <dl class="detail-grid" id="caseEvidenceGrid"></dl>
+
+      <h3 class="detail-heading">Descargo de la empresa</h3>
+      <dl class="detail-grid" id="caseDefenseGrid"></dl>
+
+      <div id="caseRouteHistoryBox" hidden>
+        <h3 class="detail-heading">Recorrido e historial GPS del viaje (Desvío de ruta)</h3>
+        <p class="field-hint">La línea azul punteada indica la ruta esperada (OSRM), la línea naranja el camino recorrido por el vehículo y el punto rojo la ubicación del desvío.</p>
+        <div id="caseLeafletMap" style="height: 320px; width: 100%; border-radius: 8px; border: 1px solid #cbd5e1; margin: 10px 0;"></div>
+        <ol class="event-timeline" id="caseRouteHistoryList"></ol>
+      </div>
+
+      <div id="caseResolutionBox" hidden>
+        <h3 class="detail-heading">Resolución registrada</h3>
+        <dl class="detail-grid" id="caseResolutionGrid"></dl>
+      </div>
+
+      <form id="resolveCaseForm" novalidate hidden>
+        <h3 class="detail-heading">Resolver caso de fiscalización</h3>
+        <div class="form-field" style="margin-top: 12px;">
+          <label for="resolutionReasonInput">Motivo o fundamento de la decisión <span class="field-hint">(opcional, máx. 1000 caracteres)</span></label>
+          <textarea id="resolutionReasonInput" name="reason" maxlength="1000" placeholder="Ingresá el fundamento de confirmación o el motivo de desestimación del caso…"></textarea>
+          <p class="field-hint" id="reasonCharCount" aria-live="polite">0 / 1000 caracteres</p>
+        </div>
+        <div class="form-actions">
+          <button class="secondary-button" type="button" id="dismissCaseButton">Desestimar caso</button>
+          <button class="danger-button" type="button" id="confirmCaseButton">Confirmar infracción</button>
+        </div>
+      </form>
+
+      <h3 class="detail-heading">Historial de actuaciones</h3>
+      <p class="empty-state" id="caseActionsEmpty" hidden>Sin actuaciones registradas.</p>
+      <ol class="event-timeline" id="caseActionsTimeline"></ol>
+    </section>
+  </main>
+</body>
+</html>

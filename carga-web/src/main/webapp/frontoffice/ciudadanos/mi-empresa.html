@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>carga.uy | Agregar empresa</title>
+  <link rel="icon" type="image/png" href="../../assets/img/isotipo.png?v=2">
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+  <script defer src="../../assets/js/demo.js"></script>
+  <script defer src="../../assets/js/api.js"></script>
+  <script defer src="../../assets/js/layout.js"></script>
+  <script defer src="../../assets/js/mi-empresa.js"></script>
+</head>
+<body class="app-body" data-scope="frontoffice" data-roles="NONE,CITIZEN,RESPONSIBLE" data-page="mi-empresa" hidden>
+  <a class="skip-link" href="#mainContent">Saltar al contenido</a>
+  <header class="app-header" id="appHeader"></header>
+  <main class="app-main" id="mainContent">
+    <div class="page-heading">
+      <div>
+        <p class="eyebrow">Habilitación de empresa · W10</p>
+        <h1>Agregar empresa</h1>
+        <p class="lead">Enviá los datos de tu empresa de transporte para que un funcionario la revise y habilite tu acceso como responsable.</p>
+      </div>
+      <button class="secondary-button" type="button" id="refreshMyApplicationButton">Verificar estado</button>
+    </div>
+
+    <p class="status-message" id="pageStatus" role="status" aria-live="polite"></p>
+
+    <div class="guide-layout">
+      <section class="content-panel" aria-labelledby="applicationFormTitle">
+        <h2 id="applicationFormTitle">Datos de la empresa</h2>
+        <p class="field-hint">Solo podés mantener una solicitud pendiente a la vez. Cuando sea aprobada, tu cuenta recibirá el rol de Responsable automáticamente.</p>
+        <form id="companyApplicationForm" class="auth-form" style="margin-top: 16px;">
+          <label for="appRut">RUT de la empresa (12 dígitos)</label>
+          <input id="appRut" name="rut" type="text" maxlength="20" placeholder="Ej: 215566770019" required>
+
+          <label for="appLegalName">Razón social</label>
+          <input id="appLegalName" name="legalName" type="text" maxlength="200" placeholder="Ej: Transportes del Este S.A." required>
+
+          <label for="appCommercialName">Nombre comercial (opcional)</label>
+          <input id="appCommercialName" name="commercialName" type="text" maxlength="160" placeholder="Si lo dejás vacío se usa la razón social">
+
+          <label for="appAddress">Dirección fiscal</label>
+          <input id="appAddress" name="address" type="text" maxlength="300" placeholder="Ej: Ruta 8 Km 24, Barros Blancos" required>
+
+          <button class="primary-button" type="submit" id="submitApplicationButton">Confirmar</button>
+        </form>
+      </section>
+
+      <aside class="guide-summary" aria-labelledby="myApplicationsTitle">
+        <h2 id="myApplicationsTitle">Mis solicitudes</h2>
+        <div id="myApplicationsContainer" style="margin-top: 16px;">
+          <p class="field-hint">Cargando tus solicitudes…</p>
+        </div>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

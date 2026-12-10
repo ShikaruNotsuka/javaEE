@@ -1,0 +1,18 @@
+embed-server --server-config=standalone.xml --std-out=echo
+
+if (outcome != success) of /subsystem=datasources/jdbc-driver=postgresql:read-resource
+    /subsystem=datasources/jdbc-driver=postgresql:add(driver-name=postgresql,driver-module-name=org.postgresql,driver-class-name=org.postgresql.Driver)
+end-if
+
+if (outcome == success) of /subsystem=datasources/data-source=CargaDS:read-resource
+    /subsystem=datasources/data-source=CargaDS:remove
+end-if
+
+/subsystem=datasources/data-source=CargaDS:add(jndi-name=java:jboss/datasources/CargaDS,driver-name=postgresql,connection-url="jdbc:postgresql://${env.DB_HOST:carga-db}:${env.DB_PORT:5432}/${env.DB_NAME:postgres}?sslmode=${env.DB_SSLMODE:disable}&stringtype=unspecified",user-name="${env.DB_USER:postgres}",password="${env.DB_PASSWORD:postgres}",min-pool-size=1,max-pool-size=10,enabled=true)
+
+if (outcome != success) of /subsystem=logging/json-formatter=json:read-resource
+    /subsystem=logging/json-formatter=json:add(exception-output-type=formatted,print-details=true)
+end-if
+
+/subsystem=logging/console-handler=CONSOLE:write-attribute(name=named-formatter,value=json)
+stop-embedded-server

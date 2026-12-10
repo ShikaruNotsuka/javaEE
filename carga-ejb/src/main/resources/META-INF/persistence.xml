@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<persistence xmlns="https://jakarta.ee/xml/ns/persistence"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence https://jakarta.ee/xml/ns/persistence/persistence_3_1.xsd"
+             version="3.1">
+
+  <persistence-unit name="cargaPU" transaction-type="JTA">
+    <jta-data-source>java:jboss/datasources/CargaDS</jta-data-source>
+
+    <class>uy.cargauy.entity.AppUser</class>
+    <class>uy.cargauy.entity.Company</class>
+    <class>uy.cargauy.entity.CompanyMembership</class>
+    <class>uy.cargauy.entity.CompanyApplication</class>
+    <class>uy.cargauy.entity.Guide</class>
+    <class>uy.cargauy.entity.Trip</class>
+    <class>uy.cargauy.entity.TripEvent</class>
+    <class>uy.cargauy.entity.Vehicle</class>
+    <class>uy.cargauy.entity.AuditLog</class>
+    <class>uy.cargauy.entity.PeripheralNode</class>
+    <class>uy.cargauy.entity.Weighing</class>
+    <class>uy.cargauy.entity.TrackingPosition</class>
+    <class>uy.cargauy.entity.InspectionCase</class>
+    <class>uy.cargauy.entity.InspectionCaseAction</class>
+    <class>uy.cargauy.entity.InspectionResolution</class>
+    <class>uy.cargauy.entity.DefenseStatement</class>
+    <class>uy.cargauy.entity.InspectionParameter</class>
+    <class>uy.cargauy.entity.TripRoute</class>
+
+    <properties>
+      <property name="jakarta.persistence.schema-generation.database.action" value="none"/>
+      <property name="hibernate.show_sql" value="false"/>
+      <property name="hibernate.format_sql" value="true"/>
+    </properties>
+  </persistence-unit>
+</persistence>

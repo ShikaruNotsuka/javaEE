@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>carga.uy | Vehículos</title>
+  <link rel="icon" type="image/png" href="assets/img/isotipo.png?v=2">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script defer src="assets/js/demo.js"></script>
+  <script defer src="assets/js/api.js"></script>
+  <script defer src="assets/js/layout.js"></script>
+  <script defer src="assets/js/vehiculos.js"></script>
+</head>
+<body class="app-body" data-page="vehiculos" hidden>
+  <a class="skip-link" href="#mainContent">Saltar al contenido</a>
+  <header class="app-header" id="appHeader"></header>
+  <main class="app-main" id="mainContent">
+    <div class="page-heading">
+      <div><p class="eyebrow">Mi empresa</p><h1>Vehículos</h1>
+        <p class="lead">Administrá tu flota y mantené sus permisos al día.</p></div>
+      <button class="primary-button" type="button" id="newVehicleButton">Agregar vehículo</button>
+    </div>
+    <p class="status-message" id="pageStatus" role="status" aria-live="polite"></p>
+    <section class="content-panel" aria-labelledby="fleetTitle">
+      <div class="section-heading">
+        <h2 id="fleetTitle">Flota de la empresa <span class="count-label" id="vehicleCount"></span></h2>
+        <button class="secondary-button compact-button" type="button" id="refreshButton">Actualizar</button>
+      </div>
+      <p class="empty-state" id="listState">Cargando vehículos…</p>
+      <div class="table-scroll" id="vehicleTable" role="region" aria-label="Tabla de vehículos" tabindex="0" hidden>
+        <table>
+          <caption class="sr-only">Vehículos de la empresa, documentación y acciones</caption>
+          <thead><tr>
+            <th scope="col">Matrícula</th><th scope="col">Marca / modelo</th>
+            <th scope="col">Peso (kg)</th><th scope="col">Capacidad de carga</th>
+            <th scope="col">Permiso</th><th scope="col">Vence ITV</th>
+            <th scope="col">Vence permiso</th><th scope="col">Acciones</th>
+          </tr></thead>
+          <tbody id="vehicleRows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="vehicleDialog" aria-labelledby="vehicleFormTitle">
+    <form id="vehicleForm" class="vehicle-form">
+      <div class="section-heading"><h2 id="vehicleFormTitle">Agregar vehículo</h2>
+        <button class="secondary-button compact-button" type="button" id="closeVehicleButton" aria-label="Cerrar formulario">Cerrar</button></div>
+      <p class="field-hint">Completá los datos del vehículo. El peso se expresa en kilogramos; la capacidad debe usar la misma unidad que el volumen de las guías.</p>
+      <div class="form-grid">
+        <div class="form-field"><label for="plate">Matrícula</label>
+          <input id="plate" name="plate" type="text" maxlength="20" autocomplete="off" required></div>
+        <div class="form-field"><label for="brand">Marca</label>
+          <input id="brand" name="brand" type="text" maxlength="80" required></div>
+        <div class="form-field"><label for="model">Modelo</label>
+          <input id="model" name="model" type="text" maxlength="100" required></div>
+        <div class="form-field"><label for="weight">Peso (kg)</label>
+          <input id="weight" name="weight" type="number" min="0.01" step="0.01" required></div>
+        <div class="form-field"><label for="capacity">Capacidad de carga</label>
+          <input id="capacity" name="capacity" type="number" min="0.01" step="0.01" required></div>
+        <div class="form-field"><label for="permit">Número de permiso</label>
+          <input id="permit" name="permit" type="text" maxlength="100" required></div>
+        <div class="form-field"><label for="permitStartOn">Inicio del permiso (opcional)</label>
+          <input id="permitStartOn" name="permitStartOn" type="date" aria-describedby="permitStartHint"></div>
+        <div class="form-field"><label for="itvExpiresOn">Vencimiento de ITV</label>
+          <input id="itvExpiresOn" name="itvExpiresOn" type="date" aria-describedby="dateHint" required></div>
+        <div class="form-field"><label for="permitExpiresOn">Vencimiento de permiso</label>
+          <input id="permitExpiresOn" name="permitExpiresOn" type="date" aria-describedby="dateHint" required></div>
+      </div>
+      <p class="field-hint" id="permitStartHint">Si dejás el inicio vacío, al crear se usa hoy y al editar se conserva la fecha registrada.</p>
+      <p class="field-hint" id="dateHint">Para dar de alta un vehículo, las fechas deben ser de hoy o posteriores. Al editar, podés conservar fechas vencidas para actualizar la documentación.</p>
+      <p class="status-message" id="formStatus" role="status" aria-live="polite"></p>
+      <div class="form-actions">
+        <button class="secondary-button" type="button" id="cancelVehicleButton">Cancelar</button>
+        <button class="primary-button" type="submit" id="saveVehicleButton">Guardar vehículo</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="deleteDialog" aria-labelledby="deleteTitle" aria-describedby="deleteDescription">
+    <form id="deleteForm">
+      <h2 id="deleteTitle">Dar de baja vehículo</h2>
+      <p id="deleteDescription">Se dará de baja el vehículo <strong id="deletePlate"></strong>. Confirmá para continuar.</p>
+      <p class="status-message" id="deleteStatus" role="status" aria-live="polite"></p>
+      <div class="form-actions">
+        <button class="secondary-button" type="button" id="cancelDeleteButton" autofocus>Cancelar</button>
+        <button class="danger-button" type="submit">Dar de baja</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

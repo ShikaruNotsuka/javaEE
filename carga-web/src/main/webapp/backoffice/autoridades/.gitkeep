@@ -1,0 +1,6 @@
+# Backoffice - Autoridades (MTOP)
+# Vistas para autoridades de toma de decisiones:
+# - Dashboard gerencial con indicadores cuantitativos agregados
+# - Reportes de empresas, vehículos habilitados y viajes
+# - Indicadores de infracciones y tasas de confirmación
+# - Exportación en CSV / PDF y filtros temporales/geográficos
